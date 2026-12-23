@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redroom — visual experiment</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0808;
+    --panel: #171012;
+    --line: #572d35;
+    --paper: #ecd9ce;
+    --muted: #c6b4ad;
+    --pixel: "Press Start 2P", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--paper);
+    /* пиксель везде: мелкий кегль + большой интерлиньяж, чтобы не ломалось */
+    font: 11px/1.9 var(--pixel);
+  }
+  [hidden] { display: none !important; }
+  h1, h2, h3, p, figure, blockquote { margin: 0; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid #ff9292; outline-offset: 4px; }
+  .wrap { width: min(1200px, 88%); margin-inline: auto; }
+  h2 { font-size: 15px; line-height: 1.6; margin-bottom: 18px; }
+  section[id] { scroll-margin-top: 24px; }
+
+  header { border-bottom: 1px solid var(--line); position: relative; z-index: 1; }
+  .top {
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    position: relative;
+  }
+  .brand, nav a { font-size: 10px; text-decoration: none; }
+  .desktop { margin-left: auto; display: flex; gap: 20px; }
+  nav a:hover, .brand:hover { color: #ff9292; }
+  .burger {
+    width: 44px; height: 44px; display: grid; place-content: center;
+    gap: 4px; background: transparent; border: 0;
+  }
+  .burger span { display: block; width: 20px; height: 2px; background: currentColor; }
+  .dropdown {
+    position: absolute;
+    top: 100%; left: 0;
+    min-width: 210px;
+    display: grid;
+    padding: 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .dropdown a { padding: 14px 12px; }
+
+  .hero {
+    min-height: 390px;
+    display: grid;
+    align-items: end;
+    background-color: #270d13;
+    background-image: linear-gradient(90deg, #0a0808ed, #0a08083b 70%), url("hero.jpg");
+    background-size: cover;
+    background-position: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero .wrap { padding-block: 65px 28px; }
+  h1 { font-size: clamp(25px, 5vw, 58px); line-height: 1.15; }
+  .hero p { margin-top: 12px; max-width: 420px; font-size: 10px; }
+  .actions { display: flex; gap: 16px; margin-top: 24px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 46px;
+    padding: 10px 22px;
+    border: 1px solid transparent;
+    background: var(--paper);
+    color: #251719;
+    font: 11px/1.5 var(--pixel);
+    text-decoration: none;
+  }
+  .btn.alt { background: #392428; color: var(--paper); border-color: var(--line); }
+  .actions .btn.alt { flex: 0 1 300px; max-width: 100%; }
+  .btn:hover { filter: brightness(1.18); }
+
+  .content { padding-block: 40px 48px; display: grid; gap: 42px; }
+  .about { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 24px; }
+  .disc {
+    width: 100%; aspect-ratio: 1;
+    background: #171012 url("disc.jpg") center / contain no-repeat;
+  }
+  /* под <br> нужна широкая колонка, иначе строка про <br> перенесётся дважды */
+  .about p { color: var(--muted); font-size: 10px; max-width: 800px; }
+
+  .archive {
+    --rec-h: 54px;
+    --rec-gap: 12px;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .cover {
+    display: block;
+    width: 100%;
+    height: calc(3 * var(--rec-h) + 2 * var(--rec-gap));
+    background: #291219 url("experiment.jpg") center / cover no-repeat;
+    border: 1px solid var(--line);
+  }
+  figcaption { margin-top: 10px; font-size: 11px; }
+  .records { display: grid; gap: var(--rec-gap); }
+  .record {
+    display: flex; justify-content: space-between; gap: 12px;
+    align-items: center; min-height: var(--rec-h); width: 100%; padding: 10px 16px;
+    text-align: left; background: var(--panel); border: 1px solid var(--line);
+    font: 11px/1.6 var(--pixel);
+  }
+  .record span:last-child { color: var(--muted); }
+  .record:hover { background: #28191d; }
+
+  .reviews { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .review { background: var(--panel); border: 1px solid var(--line); padding: 18px; }
+  .review h3 { display: flex; align-items: center; gap: 10px; font-size: 11px; }
+  .avatar {
+    position: relative;
+    display: grid; place-items: center;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #38262b;
+    font-size: 11px;
+    color: var(--paper);
+    overflow: hidden;
+    flex: 0 0 auto;
+  }
+  .avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  .stars { margin-left: auto; color: #e6b3a4; letter-spacing: 2px; }
+  .review blockquote { margin-top: 10px; font-size: 10px; }
+
+  .contact-bar {
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    padding: 14px 18px; background: var(--paper); color: #392024;
+    font: 12px/1.6 var(--pixel);
+  }
+  .contact-bar p { margin-right: auto; }
+  footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    border-top: 1px solid var(--line); padding-block: 26px;
+    font: 10px/1.6 var(--pixel);
+  }
+  dialog {
+    width: min(440px, 90vw); padding: 24px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--paper);
+  }
+  dialog::backdrop { background: #000b; }
+  dialog form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  #exit-screen { min-height: 100vh; place-content: center; text-align: center; padding: 32px; }
+  #exit-screen:not([hidden]) { display: grid; gap: 22px; }
+
+  @media (max-width: 700px) {
+    .desktop { display: none; }
+    .hero { min-height: 340px; background-position: 60% center; }
+    .about { grid-template-columns: 86px 1fr; gap: 14px; }
+    .about p { max-width: none; }
+    .archive, .reviews { grid-template-columns: 1fr; }
+    .record { font-size: 9px; padding-inline: 10px; }
+    .cover { height: auto; aspect-ratio: 8 / 5; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<div id="site">
+  <header id="home">
+    <div class="wrap top">
+      <button class="burger" id="burger" type="button" aria-label="Menu"
+              aria-controls="dropdown" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <a class="brand" href="#home">redroom</a>
+      <nav class="desktop" id="navigation" aria-label="Main navigation">
+        <a href="#home">home</a><a href="#about">about</a>
+        <a href="#archive">archive</a><a href="#reviews">reviews</a>
+        <a href="#contact">contact</a>
+      </nav>
+      <nav class="dropdown" id="dropdown" aria-label="Quick navigation" hidden></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <h1 id="hero-title">red room<br>vIctim</h1>
+        <p>if you don't know what's ahead already, you're probably in the wrong place.</p>
+        <div class="actions">
+          <button class="btn" id="leave" type="button">leave</button>
+          <a class="btn alt" href="#archive">last chance to leave</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap content">
+      <section class="about" id="about">
+        <div class="disc" aria-hidden="true"></div>
+        <div>
+          <h2>welcome to the red room</h2>
+          <p>You clicked the wrong link. Now you're part of the broadcast.<br>
+            I archive games, experiments and signals from a room that shouldn't exist.<br>
+            You can look. You can play. You cannot leave.</p>
+        </div>
+      </section>
+
+      <section id="archive">
+        <h2>archive</h2>
+        <div class="archive">
+          <figure>
+            <div class="cover" role="img" aria-label="Visual experiment cover"></div>
+            <figcaption>visual experiment</figcaption>
+          </figure>
+          <div class="records">
+            <button class="record" type="button" data-record="signal">
+              <span>01 / SIGNAL LOST</span><span>[corrupted]</span>
+            </button>
+            <button class="record" type="button" data-record="room">
+              <span>02 / ROOM RECORD</span><span>[archived]</span>
+            </button>
+            <button class="record" type="button" data-record="unknown">
+              <span>03 / UNKNOWN FILE</span><span>[locked]</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="reviews">
+        <h2>reviews</h2>
+        <div class="reviews">
+          <article class="review">
+            <h3>
+              <span class="avatar">
+                <img src="lucas.jpg" alt="lucas" onerror="this.remove()">
+                <span aria-hidden="true">L</span>
+              </span>
+              lucas
+              <span class="stars" aria-label="4 out of 5 stars">★★★★☆</span>
+            </h3>
+            <blockquote>I came for the games. I stayed because the door disappeared.</blockquote>
+          </article>
+          <article class="review">
+            <h3>
+              <span class="avatar">
+                <img src="noir.jpg" alt="noir" onerror="this.remove()">
+                <span aria-hidden="true">N</span>
+              </span>
+              noir
+              <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+            </h3>
+            <blockquote>10/10 atmosphere. 0/10 chance of leaving. Would get trapped again.</blockquote>
+          </article>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2>contact</h2>
+        <div class="contact-bar">
+          <p>For questions</p>
+          <a id="discord" href="#contact">discord</a>
+          <a id="email" href="#contact">email</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <span>© 2026 redroom</span>
+    <a href="#home">back to top ↑</a>
+  </footer>
+</div>
+
+<div id="exit-screen" hidden>
+  <h2>you left the red room.</h2>
+  <button class="btn" id="return" type="button">return</button>
+</div>
+
+<dialog id="message" aria-labelledby="message-title">
+  <h2 id="message-title"></h2>
+  <p id="message-text"></p>
+  <form method="dialog">
+    <button class="btn alt" id="dismiss" value="dismiss">close</button>
+    <button class="btn" id="confirm-leave" value="leave" hidden>leave</button>
+  </form>
+</dialog>
+
+<script>
+  const EMAIL = "";
+  const DISCORD_URL = "";
+
+  const $ = id => document.getElementById(id);
+  const burger = $("burger");
+  const dropdown = $("dropdown");
+  dropdown.innerHTML = $("navigation").innerHTML;
+
+  function setMenu(open) {
+    dropdown.hidden = !open;
+    burger.setAttribute("aria-expanded", String(open));
+  }
+
+  burger.addEventListener("click", () => setMenu(dropdown.hidden));
+  dropdown.addEventListener("click", event => {
+    if (event.target.closest("a")) setMenu(false);
+  });
+  document.addEventListener("click", event => {
+    if (!dropdown.contains(event.target) && !burger.contains(event.target)) setMenu(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !dropdown.hidden) {
+      setMenu(false);
+      burger.focus();
+    }
+  });
+
+  const dialog = $("message");
+
+  function showMessage(title, text, canLeave = false) {
+    $("message-title").textContent = title;
+    $("message-text").textContent = text;
+    $("dismiss").textContent = canLeave ? "stay" : "close";
+    $("confirm-leave").hidden = !canLeave;
+    dialog.returnValue = "";
+    dialog.showModal();
+    $("dismiss").focus();
+  }
+
+  $("leave").addEventListener("click", () => {
+    showMessage("leave the room?", "You can come back at any time.", true);
+  });
+
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue !== "leave") return;
+    $("site").hidden = true;
+    $("exit-screen").hidden = false;
+    $("return").focus();
+    window.scrollTo(0, 0);
+  });
+
+  $("return").addEventListener("click", () => {
+    $("exit-screen").hidden = true;
+    $("site").hidden = false;
+    $("leave").focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  });
+
+  const records = {
+    signal: ["signal lost", "The recording cuts out before the message ends."],
+    room: ["room record", "The recording has been archived."],
+    unknown: ["unknown file", "This file is locked."]
+  };
+
+  document.querySelectorAll("[data-record]").forEach(button => {
+    button.addEventListener("click", () => showMessage(...records[button.dataset.record]));
+  });
+
+  function connectContact(id, url, label) {
+    if (url) {
+      $(id).href = url;
+    } else {
+      $(id).addEventListener("click", event => {
+        event.preventDefault();
+        showMessage(label, "This contact has not been added yet.");
+      });
+    }
+  }
+
+  connectContact("email", EMAIL ? `mailto:${EMAIL}` : "", "email");
+  connectContact("discord", DISCORD_URL, "discord");
+</script>
+</body>
+</html>
